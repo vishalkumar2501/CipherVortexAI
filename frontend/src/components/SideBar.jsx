@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react'
-import { Coins, LogOut, Menu, MessageSquare, PanelLeftIcon, PanelRight, PenSquare, Plus, Search, User, X } from "lucide-react"
+import { Coins, LogOut, Menu, MessageSquare, PanelLeftIcon, PanelRight, PenSquare, Plus, Search, Trash2, User, X } from "lucide-react"
 import { getConversations } from '../features/getConversations'
 import { useDispatch, useSelector } from 'react-redux'
-import { addConversation, setConversations, setSelectedConversation } from '../redux/conversationSlice'
+import { addConversation, removeConversation, setConversations, setSelectedConversation } from '../redux/conversationSlice'
+import { deleteConversation } from '../features/deleteConversation'
+import { showToast } from './Toast'
 
 import { createConversation } from '../features/createConversation'
 import logOut from '../features/logOut'
@@ -33,6 +35,20 @@ function SideBar() {
     const handleCreateConversation = async () => {
         const data = await createConversation()
         dispatch(addConversation(data))
+    }
+
+    const handleDeleteConversation = async (e, convId) => {
+        e.stopPropagation()
+        dispatch(removeConversation(convId))
+        await deleteConversation(convId)
+        showToast("Conversation deleted", "info")
+    }
+
+    const handleDeleteConversation = async (e, convId) => {
+        e.stopPropagation()
+        dispatch(removeConversation(convId))
+        await deleteConversation(convId)
+        showToast("Conversation deleted", "info")
     }
 
 
@@ -196,18 +212,27 @@ function SideBar() {
                         const isActive = selectedConversation?._id == conv?._id
                         return (
                             <div
+                                key={conv?._id || i}
                                 onClick={() => dispatch(setSelectedConversation(conv))}
-                                className={`flex items-center gap-2.5 cursor-pointer mb-0.5 px-3 py-2.5 rounded-[10px] border transition-colors duration-150
+                                className={`group flex items-center justify-between cursor-pointer mb-0.5 px-3 py-2 rounded-[10px] border transition-colors duration-150
                 ${isActive ? "bg-violet-500/10 border-violet-500/[0.18]"
                                         : "bg-transparent border-transparent hover:bg-white/[0.03]"}`}>
-                                <div className={`flex items-center justify-center shrink-0 w-[28px] h-[28px] rounded-lg transition-colors duration-150
+                                <div className='flex items-center gap-2.5 min-w-0 flex-1 mr-2'>
+                                    <div className={`flex items-center justify-center shrink-0 w-[26px] h-[26px] rounded-lg transition-colors duration-150
                 ${isActive ? "bg-violet-500/15 text-violet-400" : "bg-white/[0.05] text-slate-500"}`}>
-                                    <MessageSquare size={13} />
+                                        <MessageSquare size={13} />
+                                    </div>
+                                    <span className={`text-[13px] font-medium truncate ${isActive ? "text-slate-100" : "text-slate-300"}`}>
+                                        {conv?.title || "New Chat"}
+                                    </span>
                                 </div>
-                                <span className={`text-[13px] font-medium truncate ${isActive ? "text-slate-100" : "text-slate-300"}`}>
-                                    {conv?.title || "New Chat"}
-                                </span>
-
+                                <button
+                                    onClick={(e) => handleDeleteConversation(e, conv?._id)}
+                                    title="Delete chat"
+                                    className="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-all duration-150 cursor-pointer border-none bg-transparent shrink-0"
+                                >
+                                    <Trash2 size={13} />
+                                </button>
                             </div>
                         )
                     }))}
