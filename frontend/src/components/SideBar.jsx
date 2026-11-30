@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { Coins, LogOut, Menu, MessageSquare, PanelLeftIcon, PanelRight, PenSquare, Plus, Search, Trash2, User, X } from "lucide-react"
 import { getConversations } from '../features/getConversations'
 import { useDispatch, useSelector } from 'react-redux'
@@ -19,6 +19,31 @@ function SideBar() {
     const [showBilling,setShowBilling]=useState(false)
     const [mobileOpen,setMobileOpen]=useState(false)
     const [searchQuery, setSearchQuery] = useState("")
+    const searchInputRef = useRef(null)
+
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault()
+                if (collapsed) setCollapsed(false)
+                searchInputRef.current?.focus()
+            }
+        }
+        window.addEventListener("keydown", handleKeyDown)
+        return () => window.removeEventListener("keydown", handleKeyDown)
+    }, [collapsed])
+    const searchInputRef = useRef(null)
+
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault()
+                searchInputRef.current?.focus()
+            }
+        }
+        window.addEventListener('keydown', handleKeyDown)
+        return () => window.removeEventListener('keydown', handleKeyDown)
+    }, [])
 
     const filteredConversations = conversations?.filter((conv) => {
         if (!searchQuery.trim()) return true
@@ -165,13 +190,18 @@ function SideBar() {
                     <div className='flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.03] border border-violet-500/[0.12] focus-within:border-violet-500/35 transition-all'>
                         <Search size={13} className='text-slate-500 shrink-0' />
                         <input
+                            ref={searchInputRef}
                             type='text'
                             placeholder='Search conversations...'
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             className='w-full bg-transparent text-xs text-slate-200 placeholder:text-slate-500 outline-none'
                         />
-                        {searchQuery && (
+                        {!searchQuery ? (
+                            <kbd className='hidden sm:inline-block text-[9.5px] text-slate-500 font-mono bg-white/[0.04] border border-violet-500/20 px-1.5 py-0.5 rounded shrink-0 select-none'>
+                                Ctrl K
+                            </kbd>
+                        ) : (
                             <button
                                 onClick={() => setSearchQuery("")}
                                 className='text-slate-500 hover:text-slate-300 bg-transparent border-none cursor-pointer p-0'
