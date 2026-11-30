@@ -44,13 +44,6 @@ function SideBar() {
         showToast("Conversation deleted", "info")
     }
 
-    const handleDeleteConversation = async (e, convId) => {
-        e.stopPropagation()
-        dispatch(removeConversation(convId))
-        await deleteConversation(convId)
-        showToast("Conversation deleted", "info")
-    }
-
 
 
     if (collapsed) {
