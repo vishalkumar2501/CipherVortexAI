@@ -32,18 +32,6 @@ function SideBar() {
         window.addEventListener("keydown", handleKeyDown)
         return () => window.removeEventListener("keydown", handleKeyDown)
     }, [collapsed])
-    const searchInputRef = useRef(null)
-
-    useEffect(() => {
-        const handleKeyDown = (e) => {
-            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-                e.preventDefault()
-                searchInputRef.current?.focus()
-            }
-        }
-        window.addEventListener('keydown', handleKeyDown)
-        return () => window.removeEventListener('keydown', handleKeyDown)
-    }, [])
 
     const filteredConversations = conversations?.filter((conv) => {
         if (!searchQuery.trim()) return true
